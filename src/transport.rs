@@ -108,15 +108,20 @@ fn default_tls() -> Arc<rustls::ClientConfig> {
         .clone()
 }
 
+/// rustls's `ring` provider, which builds with a C compiler alone.
+#[expect(deprecated, reason = "deprecated for its lack of post-quantum key exchange only")]
+pub(crate) fn ring_provider() -> rustls::crypto::CryptoProvider {
+    rustls::crypto::ring::default_provider()
+}
+
 /// A client configuration trusting `roots`: rustls's `ring` provider, its default protocol
 /// versions, HTTP/1.1 (the WebSocket handshake is one too).
 pub(crate) fn tls_config(roots: rustls::RootCertStore) -> rustls::ClientConfig {
-    let mut config =
-        rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .expect("the ring provider supports the default protocol versions")
-            .with_root_certificates(roots)
-            .with_no_client_auth();
+    let mut config = rustls::ClientConfig::builder_with_provider(Arc::new(ring_provider()))
+        .with_safe_default_protocol_versions()
+        .expect("the ring provider supports the default protocol versions")
+        .with_root_certificates(roots)
+        .with_no_client_auth();
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
     config
 }

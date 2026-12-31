@@ -26,7 +26,7 @@ use super::support::merchant::TestMerchant;
 use crate::http::{DefaultHttpClient, Http, HttpClient, HttpRequest, Reach};
 use crate::order::Order;
 use crate::protocol::{MEMPOOL_WEBSOCKET_URL, USER_AGENT};
-use crate::transport::{BoxFuture, Dial, Transport, tls_config};
+use crate::transport::{BoxFuture, Dial, Transport, ring_provider, tls_config};
 use crate::websocket::{DefaultWebSocketClient, WebSocketClient, request_for};
 
 /// A test certificate authority and a server certificate it signed for the hosts the tests reach.
@@ -47,13 +47,12 @@ fn test_tls() -> TestTls {
     let mut roots = rustls::RootCertStore::empty();
     roots.add(ca.der().clone()).unwrap();
     let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(leaf_key.serialize_der()));
-    let server =
-        rustls::ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .unwrap()
-            .with_no_client_auth()
-            .with_single_cert(vec![CertificateDer::from(leaf.der().to_vec())], key)
-            .unwrap();
+    let server = rustls::ServerConfig::builder_with_provider(Arc::new(ring_provider()))
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_no_client_auth()
+        .with_single_cert(vec![CertificateDer::from(leaf.der().to_vec())], key)
+        .unwrap();
     TestTls { roots, server: Arc::new(server) }
 }
 
@@ -95,10 +94,6 @@ async fn websocket_server(tls: &TestTls, messages: Vec<String>) -> (u16, oneshot
     tokio::spawn(async move {
         let (tcp, _) = listener.accept().await.unwrap();
         let stream = acceptor.accept(tcp).await.unwrap();
-        #[expect(
-            clippy::result_large_err,
-            reason = "tungstenite's handshake callback: its error is an answer"
-        )]
         let callback = move |request: &Request, response: Response| {
             let headers = request
                 .headers()
@@ -433,10 +428,6 @@ async fn a_websocket_handshake_whose_answer_holds_a_header_of_11_mib_is_a_failed
         tokio::spawn(async move {
             let (tcp, _) = listener.accept().await.unwrap();
             let stream = acceptor.accept(tcp).await.unwrap();
-            #[expect(
-                clippy::result_large_err,
-                reason = "tungstenite's handshake callback: its error is an answer"
-            )]
             let callback = move |_: &Request, mut response: Response| {
                 let large = http::HeaderValue::from_str(&"a".repeat(size)).unwrap();
                 response.headers_mut().insert("x-large", large);
@@ -460,10 +451,6 @@ async fn a_websocket_handshake_whose_answer_holds_a_header_of_11_mib_is_a_failed
     tokio::spawn(async move {
         let (tcp, _) = listener.accept().await.unwrap();
         let stream = acceptor.accept(tcp).await.unwrap();
-        #[expect(
-            clippy::result_large_err,
-            reason = "tungstenite's handshake callback: its error is an answer"
-        )]
         let callback = |_: &Request, mut response: Response| {
             response
                 .headers_mut()
@@ -733,10 +720,6 @@ async fn a_node_on_a_local_network_s_websocket_is_opened_in_clear_with_the_user_
     let (heard, receiver) = oneshot::channel::<Heard>();
     tokio::spawn(async move {
         let (tcp, _) = listener.accept().await.unwrap();
-        #[expect(
-            clippy::result_large_err,
-            reason = "tungstenite's handshake callback: its error is an answer"
-        )]
         let callback = move |request: &Request, response: Response| {
             let headers = request
                 .headers()
