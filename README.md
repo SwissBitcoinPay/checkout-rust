@@ -18,7 +18,7 @@ payment.
   floating-point.
 
 The protocol is specified, for implementations in other languages, in
-[sattleme/checkout-spec](https://github.com/sattleme/checkout-spec) (`SPEC.md`), with
+[SwissBitcoinPay/checkout-spec](https://github.com/SwissBitcoinPay/checkout-spec) (`SPEC.md`), with
 conformance vectors every implementation passes. This version implements its version 1.0.0
 (`spec/PIN.json`).
 
@@ -705,7 +705,7 @@ to a WebSocket's opening handshake at 10 MiB at most, as HTTP libraries do, most
 
 The crate's public API is `Client`, its builder, its types, its `Error` and `currency_digits`:
 everything else is internal. Implementations in other languages follow
-[`SPEC.md`](https://github.com/sattleme/checkout-spec/blob/main/SPEC.md) and pass its conformance
+[`SPEC.md`](https://github.com/SwissBitcoinPay/checkout-spec/blob/main/SPEC.md) and pass its conformance
 vectors; the invoices they store are the same JSON.
 
 ## Dependencies
@@ -762,7 +762,7 @@ a test certificate authority made at each run. The Rust blocks of this README ar
 the crate (`cargo xtask readme`), each in a function that gives it what the README leaves to you (a
 client, the key, your orders and database: `xtask/src/readme.rs`).
 
-`spec/` is a copy of [sattleme/checkout-spec](https://github.com/sattleme/checkout-spec) pinned to
+`spec/` is a copy of [SwissBitcoinPay/checkout-spec](https://github.com/SwissBitcoinPay/checkout-spec) pinned to
 one commit (`spec/PIN.json`, checked file by file by `cargo xtask spec check` and the tests), never
 edited here. Its vectors are what the tests check the crate against: the conformance vectors, the
 merchant's app's vectors (`spec/vectors/app/app.json`) and the vectors an implementation makes for

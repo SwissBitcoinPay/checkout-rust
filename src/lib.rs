@@ -14,7 +14,7 @@
 //! - Amounts are exact integers (sats, a currency's minor units), never floating-point; in JSON,
 //!   strings of digits.
 //!
-//! The protocol is [sattleme/checkout-spec](https://github.com/sattleme/checkout-spec)'s
+//! The protocol is [SwissBitcoinPay/checkout-spec](https://github.com/SwissBitcoinPay/checkout-spec)'s
 //! `SPEC.md`: the crate passes its conformance vectors, and the invoices it stores are the JSON
 //! every implementation reads ([`Invoice::to_json`], [`InvoiceToCheck::from_json`]).
 //!
