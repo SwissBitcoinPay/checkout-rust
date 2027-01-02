@@ -64,8 +64,8 @@ jobs:
     timeout-minutes: 15
     # The protected environment (required reviewers: a maintainer approves each release; deployment
     # tags: v*). crates.io trusts this job alone (trusted publishing: the crate's trusted publisher
-    # is sattleme/checkout-rust, workflow release.yml, environment crates-io), with a token that
-    # lasts 30 minutes, revoked when the job ends.
+    # is SwissBitcoinPay/checkout-rust, workflow release.yml, environment crates-io), with a token
+    # that lasts 30 minutes, revoked when the job ends.
     environment: crates-io
     permissions:
       contents: read

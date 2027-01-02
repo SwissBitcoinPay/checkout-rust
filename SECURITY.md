@@ -19,7 +19,7 @@ input that show it. Do not test against real merchants' funds or keys.
 - This crate: anything that, used as its README says, accepts a wrong invoice or payment,
   publishes a record others could alter, or leaks a key.
 - A rule of the specification itself goes to
-  [sattleme/checkout-spec](https://github.com/sattleme/checkout-spec/blob/main/SECURITY.md).
+  [SwissBitcoinPay/checkout-spec](https://github.com/SwissBitcoinPay/checkout-spec/blob/main/SECURITY.md).
 
 We will acknowledge your report, keep you informed, and credit you when the fix is published,
 unless you prefer otherwise.
